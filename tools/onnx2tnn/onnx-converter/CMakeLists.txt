@@ -10,7 +10,11 @@ else ()
     message(FATAL_ERROR "Protobuf not found, must install first")
 endif ()
 
-add_subdirectory(pybind11)
+if(MSVC)
+    add_subdirectory(D:/TNN_deps/pybind11-2.12.0 ${CMAKE_CURRENT_BINARY_DIR}/pybind11)
+else()
+    add_subdirectory(pybind11)
+endif()
 
 if(APPLE)
     find_library(MAC_ACCE Accelerate)
@@ -38,12 +42,20 @@ include_directories(${TNN_ROOT}/source)
 
 add_definitions(-DDEBUG)
 
+if(NOT MSVC)
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wno-deprecated-declarations -Wno-ignored-attributes")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-deprecated-declarations -Wno-ignored-attributes")
+endif()
 
+if(NOT MSVC)
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g -std=c++11")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g -std=c++11")
+else()
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /std:c++14")
+endif()
+if(NOT MSVC)
 SET(CMAKE_SHARED_LIBRARY_LINK_CXX_FLAGS "${CMAKE_SHARED_LIBRARY_LINK_CXX_FLAGS} -rdynamic")
+endif()
 
 add_library(onnx2tnn MODULE
                              onnx2tnn_convert.cc
@@ -60,6 +72,8 @@ set_target_properties(onnx2tnn PROPERTIES PREFIX "${PYTHON_MODULE_PREFIX}"
                                          SUFFIX "${PYTHON_MODULE_EXTENSION}")
 
 if(TNN_BUILD_SHARED)
+    target_link_libraries(onnx2tnn PRIVATE TNN)
+elseif(MSVC)
     target_link_libraries(onnx2tnn PRIVATE TNN)
 elseif(SYSTEM.iOS OR SYSTEM.Darwin)
     #use -w to fix ld: warning: direct access to global weak symbol

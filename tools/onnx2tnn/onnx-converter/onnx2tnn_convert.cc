@@ -10,10 +10,12 @@
 #include <algorithm>
 
 #include <stdio.h>
+#ifndef _WIN32
 #include <unistd.h>
 #include <errno.h>
 #include <string.h>
 #include <sys/xattr.h>
+#endif
 #include <sys/types.h>
 
 #include "onnx2tnn.h"
@@ -142,7 +144,7 @@ int onnx2tnn_convert(std::string onnx_model_path, std::string output_dir, std::s
 {
     std::string onnx_model_name;
     std::string onnx_suffix  = ".onnx";
-    std::size_t sep_position = onnx_model_path.rfind('/');
+    std::size_t sep_position = onnx_model_path.find_last_of("/\\");
     if (sep_position != std::string::npos) {
         onnx_model_name =
             onnx_model_path.substr(sep_position + 1, onnx_model_path.size() - 1 - onnx_suffix.size() - sep_position);

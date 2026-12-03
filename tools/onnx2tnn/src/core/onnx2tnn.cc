@@ -16,7 +16,9 @@
 
 #include <math.h>
 #include <stdio.h>
+#ifndef _WIN32
 #include <execinfo.h>
+#endif
 
 #include <set>
 #include <exception>
@@ -628,6 +630,9 @@ int Onnx2TNN::ClearEmptyNode(std::vector<IndexNode>& index_nodes) {
 }
 
 std::string get_backtrack() {
+#ifdef _WIN32
+    return std::string();
+#else
     const int MAX_SIZE = 10;
     std::string backtrace_str;
     char** strings        = nullptr;
@@ -638,4 +643,5 @@ std::string get_backtrack() {
         backtrace_str += std::string(strings[i]) + std::string("\n");
     free(strings);
     return backtrace_str;
+#endif
 }
